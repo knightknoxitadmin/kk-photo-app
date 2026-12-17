@@ -22,6 +22,15 @@
       <a class="pill-link" href="/">Photo Booth</a>
     </header>
 
+    <div class="admin-bar hidden" id="adminBar">
+      <span>🔒 Admin</span>
+      <button class="mini-btn" id="setLiveBtn">Use this folder for new photos</button>
+      <button class="mini-btn" id="newFolderBtn">+ New folder</button>
+      <button class="mini-btn ghost" id="logoutBtn">Log out</button>
+    </div>
+
+    <nav class="folder-tabs" id="folderTabs" aria-label="Photo folders"></nav>
+
     <div class="gallery-wrap">
       <p class="gallery-count" id="count">Loading photos…</p>
       <div class="grid" id="grid"></div>
@@ -32,7 +41,10 @@
   <div class="lightbox" id="lightbox">
     <span class="close" id="lbClose">✕</span>
     <img id="lbImg" alt="Photo" />
-    <a class="download" id="lbDownload" download>⬇︎ Download</a>
+    <div class="lb-actions">
+      <a class="download" id="lbDownload" download>⬇︎ Download</a>
+      <button class="delete hidden" id="lbDelete">🗑 Delete</button>
+    </div>
   </div>
 
   <script src="/js/gallery.js"></script>

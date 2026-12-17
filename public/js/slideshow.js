@@ -53,8 +53,10 @@
     document.title = (b.eventTitle ? b.eventTitle + ' · ' : '') + 'Slideshow';
   }
 
+  let liveFolder = null;
   async function loadPhotos() {
     try {
+      try { liveFolder = (await fetch('/api/folders').then((r) => r.json())).active; } catch {}
       const list = await fetch('/api/photos').then((r) => r.json());
       // API is newest-first; show oldest -> newest so it reads like the night unfolding
       photos = list.slice().reverse();
@@ -124,6 +126,7 @@
     es.addEventListener('photo', (e) => {
       try {
         const p = JSON.parse(e.data);
+        if (p.folder && liveFolder && p.folder !== liveFolder) return;
         if (seen.has(p.id)) return;
         seen.add(p.id);
         photos.push(p);                 // newest at the end (chronological)
@@ -134,6 +137,9 @@
         else { pendingJump = newIndex; } // surface the fresh shot on the next advance
         countEl.textContent = `${pos + 1} / ${photos.length}`;
       } catch {}
+    });
+    es.addEventListener('folders', (e) => {
+      try { if (JSON.parse(e.data).active !== liveFolder) location.reload(); } catch {}
     });
     es.addEventListener('delete', (e) => {
       try {
