@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex" />
   <title>Admin login</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -16,9 +16,11 @@
       <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required />
       <p class="error" id="err"></p>
       <button class="btn primary" style="width:100%" type="submit">Log in</button>
+      <p style="text-align:center;margin:16px 0 0"><a href="/gallery" style="color:inherit;opacity:.7">← Back to gallery</a></p>
     </form>
   </div>
   <script>
+    fetch('/api/admin/me', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d.admin) location.href = '/gallery'; });
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = document.getElementById('err');

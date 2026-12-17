@@ -139,9 +139,15 @@ function tooManyAttempts(ip) {
 
 // Captured photos are sent as base64 data URLs, so allow a generous JSON body.
 app.use(express.json({ limit: '20mb' }));
+app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
 // ---- Static assets -------------------------------------------------------
-app.use(express.static(PUBLIC_DIR));
+// Pages, scripts and styles must always be re-checked, otherwise phones (iPhone Safari
+// especially) keep running an old copy after an update.
+const noCache = (res) => res.setHeader('Cache-Control', 'no-cache');
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders(res, file) { if (/\.(html|js|css)$/.test(file)) noCache(res); }
+}));
 app.use('/branding', express.static(BRANDING_DIR));
 app.use('/uploads', (req, res, next) => (req.path.startsWith('/_') ? res.status(404).end() : next()),
   express.static(UPLOADS_DIR, { maxAge: '1h', dotfiles: 'deny' }));
@@ -348,9 +354,10 @@ app.delete('/api/photos/:folder/:id', requireAdmin, (req, res) => {
 });
 
 // ---- Routes for the two pages -------------------------------------------
-app.get('/gallery', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'gallery.html')));
-app.get('/slideshow', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'slideshow.html')));
-app.get('/admin', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
+const page = (file) => (req, res) => { noCache(res); res.sendFile(path.join(PUBLIC_DIR, file)); };
+app.get('/gallery', page('gallery.html'));
+app.get('/slideshow', page('slideshow.html'));
+app.get('/admin', page('admin.html'));
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
 const server = app.listen(PORT, () => {

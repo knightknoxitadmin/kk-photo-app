@@ -7,10 +7,10 @@
   <title>Gallery</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=3" />
 </head>
 <body>
-  <div class="app">
+  <div class="app wide">
     <header class="brand-header">
       <img class="logo" id="logo" alt="" hidden />
       <div class="titles">
@@ -18,13 +18,15 @@
         <p class="subtitle" id="eventSubtitle"></p>
       </div>
       <div class="spacer"></div>
-      <a class="pill-link" href="/slideshow" style="margin-right:8px">▶ Slideshow</a>
-      <a class="pill-link" href="/">Photo Booth</a>
+      <nav class="header-links">
+        <a class="pill-link" href="/slideshow">▶ Slideshow</a>
+        <a class="pill-link" href="/">📷 Booth</a>
+      </nav>
     </header>
 
     <div class="admin-bar hidden" id="adminBar">
-      <span>🔒 Admin</span>
-      <button class="mini-btn" id="setLiveBtn">Use this folder for new photos</button>
+      <span class="admin-title">🔒 Admin — tap 🗑 on a photo to delete it</span>
+      <button class="mini-btn" id="setLiveBtn">Save new photos here</button>
       <button class="mini-btn" id="newFolderBtn">+ New folder</button>
       <button class="mini-btn ghost" id="logoutBtn">Log out</button>
     </div>
@@ -35,18 +37,26 @@
       <p class="gallery-count" id="count">Loading photos…</p>
       <div class="grid" id="grid"></div>
       <div class="empty hidden" id="empty">No photos yet — be the first to snap one! 📸</div>
+      <a class="admin-link" id="adminLink" href="/admin">🔒 Admin login</a>
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox">
-    <span class="close" id="lbClose">✕</span>
-    <img id="lbImg" alt="Photo" />
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-top">
+      <span class="lb-counter" id="lbCounter"></span>
+      <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <button class="lb-nav prev" id="lbPrev" aria-label="Previous">‹</button>
+      <img id="lbImg" alt="Photo" />
+      <button class="lb-nav next" id="lbNext" aria-label="Next">›</button>
+    </div>
     <div class="lb-actions">
-      <a class="download" id="lbDownload" download>⬇︎ Download</a>
-      <button class="delete hidden" id="lbDelete">🗑 Delete</button>
+      <button class="lb-btn" id="lbSave">⬇︎ Save photo</button>
+      <button class="lb-btn danger hidden" id="lbDelete">🗑 Delete</button>
     </div>
   </div>
 
-  <script src="/js/gallery.js"></script>
+  <script src="/js/gallery.js?v=3"></script>
 </body>
 </html>

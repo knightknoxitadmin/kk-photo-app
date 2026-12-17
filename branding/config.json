@@ -1,6 +1,6 @@
 {
   "eventTitle": "Knight Knox",
-  "eventSubtitle": "Capture the moment",
+  "eventSubtitle": "Merry Christmas 2026",
   "logo": "logo.svg",
   "photoLogo": "logo-grey.svg",
   "frame": "frame.svg",
@@ -13,5 +13,21 @@
     "accent": "#45b6a7"
   },
   "watermarkText": "",
-  "filters": ["none", "bw", "sepia", "vivid", "vintage", "cool", "warm", "noir"]
+  "filters": [
+    "none",
+    "bw",
+    "sepia",
+    "vivid",
+    "vintage",
+    "cool",
+    "warm",
+    "noir"
+  ],
+  "frames": [
+    "christmas",
+    "snowy",
+    "candycane",
+    "classic"
+  ],
+  "defaultFrame": "christmas"
 }

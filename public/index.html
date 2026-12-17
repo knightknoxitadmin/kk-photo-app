@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#1b252f" />
   <title>Photo Booth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -35,22 +35,23 @@
               <p class="cam-start-msg" id="camStartMsg">Allow camera access when prompted.</p>
             </div>
           </div>
-          <div class="polaroid-caption">
-            <img class="polaroid-logo" id="captionLogo" alt="Knight Knox" />
-          </div>
+          <!-- the chosen frame (border, caption, decorations) painted over the card -->
+          <canvas class="frame-overlay" id="frameOverlay" width="1080" height="1330"></canvas>
         </div>
         <!-- Review: the finished Polaroid image (border + logo baked in) -->
         <img id="previewImg" class="preview hidden" alt="Your photo" />
         <div class="status-msg hidden" id="statusMsg"></div>
       </div>
 
-      <!-- Filters + Props tray -->
-      <div class="tray">
+      <!-- Frames + Filters (+ Props) tray -->
+      <div class="tray" id="tray">
         <div class="tray-tabs">
-          <button class="tray-tab active" id="tabFilters" data-tray="filters">🎨 Filters</button>
-          <button class="tray-tab" id="tabProps" data-tray="props">🎭 Props</button>
+          <button class="tray-tab active" id="tabFrames" data-tray="frames">🎄 Frames</button>
+          <button class="tray-tab" id="tabFilters" data-tray="filters">🎨 Filters</button>
+          <button class="tray-tab hidden" id="tabProps" data-tray="props">🎭 Props</button>
         </div>
-        <div class="filters" id="filters"></div>
+        <div class="filters" id="frames"></div>
+        <div class="filters hidden" id="filters"></div>
         <div class="filters hidden" id="props"></div>
       </div>
 
@@ -91,7 +92,8 @@
 
   <canvas id="canvas" class="hidden"></canvas>
 
-  <script src="/js/props.js"></script>
-  <script src="/js/app.js"></script>
+  <script src="/js/props.js?v=3"></script>
+  <script src="/js/frames.js?v=3"></script>
+  <script src="/js/app.js?v=3"></script>
 </body>
 </html>

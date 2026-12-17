@@ -26,7 +26,9 @@
   const video = document.getElementById('video');
   const previewImg = document.getElementById('previewImg');
   const polaroidLive = document.getElementById('polaroidLive');
-  const captionLogo = document.getElementById('captionLogo');
+  const frameOverlay = document.getElementById('frameOverlay');
+  const framesEl = document.getElementById('frames');
+  const trayEl = document.getElementById('tray');
   const countdownEl = document.getElementById('countdown');
   const flashEl = document.getElementById('flash');
   const statusMsg = document.getElementById('statusMsg');
@@ -60,7 +62,9 @@
   // Face-tracking props are hidden for now (needs more work). Flip to true to re-enable.
   const PROPS_ENABLED = false;
   let capturedDataUrl = null;
-  let photoLogoImage = null;      // preloaded grey logo, stamped in the white Polaroid strip
+  let photoLogoImage = null;      // grey logo for light frames
+  let whiteLogoImage = null;      // white logo for dark frames
+  let currentFrame = 'christmas';
   let busy = false;
 
   // ---- Polaroid geometry (output canvas) ----
@@ -75,6 +79,7 @@
 
   async function init() {
     await loadBranding();
+    buildFrameChips();
     buildFilterChips();
     if (PROPS_ENABLED) buildPropChips();
     wireTrayAndFlash();
@@ -117,27 +122,71 @@
   }
 
   // ---- Tray tabs + flash ----
+  let activeTray = 'frames';
   function wireTrayAndFlash() {
-    if (PROPS_ENABLED) {
-      document.getElementById('tabFilters').addEventListener('click', () => switchTray('filters'));
-      document.getElementById('tabProps').addEventListener('click', () => switchTray('props'));
-    } else {
-      // Props hidden — no tabs, just the Filters strip.
-      const tabs = document.querySelector('.tray-tabs');
-      if (tabs) tabs.style.display = 'none';
-      filtersEl.classList.remove('hidden');
-      propsEl.classList.add('hidden');
-    }
+    document.getElementById('tabProps').classList.toggle('hidden', !PROPS_ENABLED);
+    ['frames', 'filters', 'props'].forEach((t) => {
+      const tab = document.getElementById('tab' + t[0].toUpperCase() + t.slice(1));
+      tab.addEventListener('click', () => switchTray(t));
+    });
+    switchTray('frames');
     flashBtn.addEventListener('click', cycleFlash);
     updateFlashUI();
   }
 
   function switchTray(which) {
-    const f = which === 'filters';
-    document.getElementById('tabFilters').classList.toggle('active', f);
-    document.getElementById('tabProps').classList.toggle('active', !f);
-    filtersEl.classList.toggle('hidden', !f);
-    propsEl.classList.toggle('hidden', f);
+    activeTray = which;
+    const map = { frames: framesEl, filters: filtersEl, props: propsEl };
+    Object.keys(map).forEach((k) => {
+      document.getElementById('tab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === which);
+      map[k].classList.toggle('hidden', k !== which);
+    });
+  }
+
+  // ---- Frames ----
+  function frameLogos() {
+    return { grey: photoLogoImage, white: whiteLogoImage || photoLogoImage };
+  }
+
+  function buildFrameChips() {
+    const F = window.BoothFrames;
+    const wanted = (branding && Array.isArray(branding.frames) && branding.frames.length)
+      ? branding.frames : F.FRAMES.map((f) => f.key);
+    const list = wanted.map((k) => F.FRAMES.find((f) => f.key === k)).filter(Boolean);
+    const def = branding && branding.defaultFrame;
+    currentFrame = list.some((f) => f.key === def) ? def : (list[0] ? list[0].key : 'classic');
+    framesEl.innerHTML = '';
+    list.forEach((f) => {
+      const chip = document.createElement('button');
+      chip.className = 'filter-chip' + (f.key === currentFrame ? ' active' : '');
+      chip.innerHTML = `<span style="margin-right:6px">${f.emoji}</span>${f.label}`;
+      chip.dataset.frame = f.key;
+      chip.addEventListener('click', () => setFrame(f.key));
+      framesEl.appendChild(chip);
+    });
+    paintFrame();
+    // repaint once the Christmas font and logos have loaded
+    Promise.all([F.fontsReady(), imgReady(photoLogoImage), imgReady(whiteLogoImage)]).then(() => {
+      F.clearCache();
+      paintFrame();
+    });
+  }
+
+  function imgReady(img) {
+    if (!img || img.complete) return Promise.resolve();
+    return new Promise((r) => { img.onload = r; img.onerror = r; });
+  }
+
+  function setFrame(key) {
+    currentFrame = key;
+    framesEl.querySelectorAll('.filter-chip').forEach((c) => c.classList.toggle('active', c.dataset.frame === key));
+    paintFrame();
+  }
+
+  function paintFrame() {
+    const ctx = frameOverlay.getContext('2d');
+    ctx.clearRect(0, 0, frameOverlay.width, frameOverlay.height);
+    ctx.drawImage(window.BoothFrames.get(currentFrame, frameLogos()), 0, 0);
   }
 
   function cycleFlash() {
@@ -187,14 +236,15 @@
       logoEl.hidden = false;
     }
 
-    // Grey logo for the white Polaroid caption strip (live preview + baked into the photo).
+    // Grey logo for light frames, white logo for dark frames (live preview + baked into the photo).
     const photoLogoFile = (b && (b.photoLogo || b.logo)) || null;
     if (photoLogoFile) {
-      const src = `/branding/${photoLogoFile}`;
-      captionLogo.src = src;
       photoLogoImage = new Image();
-      photoLogoImage.crossOrigin = 'anonymous';
-      photoLogoImage.src = src;
+      photoLogoImage.src = `/branding/${photoLogoFile}`;
+    }
+    if (b && b.logo) {
+      whiteLogoImage = new Image();
+      whiteLogoImage.src = `/branding/${b.logo}`;
     }
   }
 
@@ -220,7 +270,7 @@
 
   function setFilter(key) {
     currentFilter = key;
-    document.querySelectorAll('.filter-chip').forEach((c) => {
+    filtersEl.querySelectorAll('.filter-chip').forEach((c) => {
       c.classList.toggle('active', c.dataset.filter === key);
     });
     applyPreviewFilter();
@@ -453,20 +503,8 @@
       ctx.restore();
     }
 
-    // subtle inner edge around the photo for a printed-photo feel
-    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(PAD + 1, PAD + 1, PHOTO - 2, PHOTO - 2);
-
-    // Knight Knox (grey) logo centered in the white caption strip — no watermark on the photo
-    const logo = photoLogoImage;
-    if (logo && logo.complete && logo.naturalWidth) {
-      const lw = CARD_W * 0.5;
-      const lh = lw * (logo.naturalHeight / logo.naturalWidth);
-      const lx = (CARD_W - lw) / 2;
-      const ly = PAD + PHOTO + (CAPTION_H - lh) / 2;
-      ctx.drawImage(logo, lx, ly, lw, lh);
-    }
+    // the chosen frame (border, caption text, logo, decorations) on top of the photo
+    ctx.drawImage(window.BoothFrames.get(currentFrame, frameLogos()), 0, 0, CARD_W, CARD_H);
 
     capturedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
@@ -476,7 +514,7 @@
     previewImg.classList.remove('hidden');
     polaroidLive.classList.add('hidden');
     liveControls.classList.add('hidden');
-    filtersEl.classList.add('hidden');
+    trayEl.classList.add('hidden');
     reviewControls.classList.add('show');
   }
 
@@ -485,7 +523,8 @@
     previewImg.classList.add('hidden');
     polaroidLive.classList.remove('hidden');
     liveControls.classList.remove('hidden');
-    filtersEl.classList.remove('hidden');
+    trayEl.classList.remove('hidden');
+    switchTray(activeTray);
     reviewControls.classList.remove('show');
     uploadBtn.disabled = false;
     uploadBtn.textContent = '⬆︎ Add to Gallery';
