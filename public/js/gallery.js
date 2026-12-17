@@ -172,6 +172,12 @@
       } catch {}
     });
     es.addEventListener('folders', () => { loadFolders(); });
+    es.addEventListener('site', (e) => {
+      try {
+        const { enabled } = JSON.parse(e.data);
+        if (admin) showSiteState(enabled); else if (!enabled) location.reload();
+      } catch {}
+    });
   }
 
   // ---- Lightbox ----
@@ -257,7 +263,32 @@
     removePhoto(photo.id); // the server also tells every other screen
   }
 
+  function showSiteState(enabled) {
+    const box = $('siteSwitch');
+    box.classList.toggle('off', !enabled);
+    $('siteState').textContent = enabled
+      ? 'Booth is ON for everyone'
+      : 'Booth is OFF — guests can’t see, take or upload photos';
+    $('siteBtn').textContent = enabled ? '⛔ Switch everything OFF' : '✅ Switch back ON';
+    $('siteBtn').dataset.enabled = enabled ? '1' : '0';
+  }
+
   function wireAdmin() {
+    if (admin) getJSON('/api/site').then((s) => showSiteState(s.enabled)).catch(() => {});
+    $('siteBtn').addEventListener('click', async () => {
+      const turnOn = $('siteBtn').dataset.enabled === '0';
+      const msg = turnOn
+        ? 'Switch the photo booth back ON for everyone?'
+        : 'Switch EVERYTHING off?\n\nGuests won’t be able to open the booth, gallery or slideshow, or upload photos, until you switch it back on.';
+      if (!confirm(msg)) return;
+      const res = await fetch('/api/site', {
+        method: 'PUT', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: turnOn })
+      });
+      if (res.status === 401) { alert('Your admin login has expired — please log in again.'); location.href = '/admin'; return; }
+      if (!res.ok) { alert('Could not change the switch.'); return; }
+      showSiteState(turnOn);
+    });
     $('logoutBtn').addEventListener('click', async () => {
       await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
       location.reload();

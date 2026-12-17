@@ -672,3 +672,14 @@ body.lb-open { overflow: hidden; }
   border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.25); color: var(--text);
 }
 .login-card .error { color: #ff8a8a; min-height: 1.2em; font-size: 0.9rem; }
+
+/* ---- Master on/off switch (admin) ---- */
+.site-switch {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 12px; background: rgba(61,220,132,0.12);
+  border: 1px solid rgba(61,220,132,0.4); font-weight: 600;
+}
+.site-switch.off { background: rgba(255,60,60,0.22); border-color: rgba(255,60,60,0.7); }
+.site-switch span { flex: 1 1 160px; }
+.mini-btn.danger { background: #c81e1e; color: #fff; }
+.site-switch.off .mini-btn.danger { background: #1f9d55; }

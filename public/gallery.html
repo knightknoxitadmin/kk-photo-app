@@ -7,7 +7,7 @@
   <title>Gallery</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=3" />
+  <link rel="stylesheet" href="/css/styles.css?v=4" />
 </head>
 <body>
   <div class="app wide">
@@ -26,6 +26,10 @@
 
     <div class="admin-bar hidden" id="adminBar">
       <span class="admin-title">🔒 Admin — tap 🗑 on a photo to delete it</span>
+      <div class="site-switch" id="siteSwitch">
+        <span id="siteState">Booth is ON for everyone</span>
+        <button class="mini-btn danger" id="siteBtn">⛔ Switch everything OFF</button>
+      </div>
       <button class="mini-btn" id="setLiveBtn">Save new photos here</button>
       <button class="mini-btn" id="newFolderBtn">+ New folder</button>
       <button class="mini-btn ghost" id="logoutBtn">Log out</button>
@@ -57,6 +61,6 @@
     </div>
   </div>
 
-  <script src="/js/gallery.js?v=3"></script>
+  <script src="/js/gallery.js?v=4"></script>
 </body>
 </html>

@@ -141,6 +141,22 @@ function tooManyAttempts(ip) {
 app.use(express.json({ limit: '20mb' }));
 app.use('/api', (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
+// ---- Master on/off switch ------------------------------------------------
+// When switched off, guests can't open the booth, gallery or slideshow, upload,
+// or load photos — they get the "closed" page. Logged-in admins still see everything.
+function siteEnabled() { return folders.siteEnabled !== false; }
+const ALWAYS_OPEN = [
+  /^\/admin(\.html)?$/, /^\/api\/admin\//, /^\/api\/site$/, /^\/api\/branding$/,
+  /^\/css\//, /^\/branding\//, /^\/healthz$/, /^\/closed\.html$/
+];
+app.use((req, res, next) => {
+  if (siteEnabled() || isAdmin(req) || ALWAYS_OPEN.some((re) => re.test(req.path))) return next();
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.path.startsWith('/api/')) return res.status(503).json({ error: 'The photo booth is switched off', off: true });
+  if (req.path.startsWith('/uploads/') || req.path.startsWith('/js/')) return res.status(503).end();
+  res.status(503).sendFile(path.join(PUBLIC_DIR, 'closed.html'));
+});
+
 // ---- Static assets -------------------------------------------------------
 // Pages, scripts and styles must always be re-checked, otherwise phones (iPhone Safari
 // especially) keep running an old copy after an update.
@@ -150,7 +166,7 @@ app.use(express.static(PUBLIC_DIR, {
 }));
 app.use('/branding', express.static(BRANDING_DIR));
 app.use('/uploads', (req, res, next) => (req.path.startsWith('/_') ? res.status(404).end() : next()),
-  express.static(UPLOADS_DIR, { maxAge: '1h', dotfiles: 'deny' }));
+  express.static(UPLOADS_DIR, { dotfiles: 'deny', setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
 
 // ---- Branding config -----------------------------------------------------
 // Read fresh each request so you can tweak branding/config.json without a restart.
@@ -200,6 +216,7 @@ app.get('/api/stream', (req, res) => {
     Connection: 'keep-alive'
   });
   res.write('retry: 3000\n\n');
+  res.isAdmin = isAdmin(req);
   clients.add(res);
 
   // Heartbeat so proxies don't drop the idle connection.
@@ -237,6 +254,22 @@ app.post('/api/admin/logout', (req, res) => {
 });
 
 app.get('/api/admin/me', (req, res) => res.json({ admin: isAdmin(req) }));
+
+app.get('/api/site', (req, res) => res.json({ enabled: siteEnabled() }));
+
+// Master switch (admin). Body: { enabled: true|false }
+app.put('/api/site', requireAdmin, (req, res) => {
+  const enabled = !!(req.body && req.body.enabled);
+  folders.siteEnabled = enabled;
+  saveFolders(folders);
+  broadcast('site', { enabled });
+  if (!enabled) {
+    // cut off every guest's live connection straight away
+    for (const c of clients) if (!c.isAdmin) { try { c.end(); } catch {} clients.delete(c); }
+  }
+  console.log(`Site switched ${enabled ? 'ON' : 'OFF'}`);
+  res.json({ ok: true, enabled });
+});
 
 // ---- Folders --------------------------------------------------------------
 function countIn(slug) {

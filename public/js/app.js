@@ -541,6 +541,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: capturedDataUrl })
       });
+      if (res.status === 503) { stopCamera(); location.reload(); return; }
       if (!res.ok) throw new Error('Upload failed');
       showToast('🎉 Added to the gallery!');
       setTimeout(resetToLive, 900);
@@ -569,6 +570,14 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
+
+  // Master switch: if an admin switches the booth off, close this page straight away.
+  try {
+    const es = new EventSource('/api/stream');
+    es.addEventListener('site', (e) => {
+      try { if (!JSON.parse(e.data).enabled) { stopCamera(); location.reload(); } } catch {}
+    });
+  } catch {}
 
   window.addEventListener('pagehide', stopCamera);
 })();

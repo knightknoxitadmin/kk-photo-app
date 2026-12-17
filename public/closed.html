@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Photo booth closed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=4" />
+</head>
+<body>
+  <div class="app" style="justify-content:center;align-items:center;text-align:center;padding:24px">
+    <img src="/branding/logo.svg" alt="Knight Knox" style="height:30px;margin-bottom:28px" />
+    <div style="font-size:3rem">🎄</div>
+    <h2 style="margin:10px 0 6px">The photo booth is closed</h2>
+    <p style="opacity:.75;margin:0">Thanks for all the photos! Please check back later.</p>
+    <a href="/admin" style="margin-top:40px;color:inherit;opacity:.35;font-size:.8rem">Admin</a>
+  </div>
+  <script>
+    // reopen automatically when an admin switches the booth back on
+    setInterval(async () => {
+      try {
+        const s = await fetch('/api/site', { cache: 'no-store' }).then((r) => r.json());
+        if (s.enabled) location.replace('/');
+      } catch {}
+    }, 15000);
+  </script>
+</body>
+</html>

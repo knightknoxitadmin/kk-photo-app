@@ -138,6 +138,9 @@
         countEl.textContent = `${pos + 1} / ${photos.length}`;
       } catch {}
     });
+    es.addEventListener('site', (e) => {
+      try { if (!JSON.parse(e.data).enabled) location.reload(); } catch {}
+    });
     es.addEventListener('folders', (e) => {
       try { if (JSON.parse(e.data).active !== liveFolder) location.reload(); } catch {}
     });
